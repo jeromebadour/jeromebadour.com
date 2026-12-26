@@ -34,8 +34,11 @@ with sync_playwright() as p:
 
     for path in apps:
         pg.goto(BASE + path)
+        # The h1 is the name, then its address (a website) or its kind (a desktop app) in .e-dom.
+        dom = pg.inner_text("h1 .e-dom").strip()
         name = pg.inner_text("h1").split("\n")[0].strip()
-        name = re.sub(r"\s+\S+\.\S+$", "", name)  # the address shown beside the name
+        name = name[: -len(dom)].strip() if dom and name.endswith(dom) else name
+        web = "." in dom  # runs on its own site, so it has its own privacy policy
         check(f"{path}: in the Apps menu", path in menu and name in menu[path], name)
         tab = next((h for h, t in tabs if name in t), None)
         check(f"{path}: its own home tab", tab is not None and tab.startswith("/?tab="), str(tabs))
@@ -50,7 +53,15 @@ with sync_playwright() as p:
         card = (meta.get("og:image") or "")
         s, ctype, body = get(re.sub(r"^https?://[^/]+", "", card)) if card else (0, "", b"")
         check(f"{path}: its link-preview card", s == 200 and body[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", body[16:24]) == (1200, 630), card)
-        check(f"{path}: named in the Privacy Policy and the Terms of Use", name in privacy and name in terms)
+        # Every app is in the Terms; the Privacy Policy links the apps that run on their own sites (a desktop app
+        # that sends nothing has no policy of its own, and is not named there).
+        check(f"{path}: named in the Terms of Use, and in the Privacy Policy if it runs on its own site", name in terms and (name in privacy) == web)
+        # A desktop app has nothing live: it is not on the home service board, and its pictures say no Live.
+        if not web:
+            pg.goto(BASE + path)
+            check(f"{path}: its pictures carry no Live badge", pg.locator(".sv-live").count() == 0)
+            pg.goto(BASE + "/")
+            check(f"{path}: not on the service board (nothing live to run)", name not in pg.inner_text(".n-board"))
         # A platform (W3Arena, Fernway) is a proof through its parts; every other app is a proof itself.
         if path not in ("/work/w3arena", "/work/fernway"):
             check(f"{path}: a proof for proposal pages", name in proof_chips, str(proof_chips))

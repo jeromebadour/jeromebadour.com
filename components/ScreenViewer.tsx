@@ -5,8 +5,9 @@ import { Glyph, type GlyphName } from "./Glyph";
 /** host: the address bar for this shot when it isn't the viewer's own (a screen inside another product). */
 export type Shot = { src: string; thumb: string; cap: string; g: GlyphName; path?: string; fit?: "contain"; host?: string };
 
-export function ScreenViewer({ shots, label, host, frame = "browser", icon = "desktop" }: {
-  shots: Shot[]; label: string; host: string; frame?: "browser" | "app"; icon?: GlyphName;
+/** live: the frame says Live; off for an app with nothing live to open (a desktop app). */
+export function ScreenViewer({ shots, label, host, frame = "browser", icon = "desktop", live = true }: {
+  shots: Shot[]; label: string; host: string; frame?: "browser" | "app"; icon?: GlyphName; live?: boolean;
 }) {
   // One picture: no strip, counter or arrows, the picture takes the whole width.
   const one = shots.length === 1;
@@ -68,7 +69,7 @@ export function ScreenViewer({ shots, label, host, frame = "browser", icon = "de
         <span className="sv-addr app"><Glyph name={icon} size={13} /><b>{host}</b><span>{s.cap}</span></span>
       )}
       <span className="sv-meta">
-        <span className="sv-live"><span className="dot" />Live</span>
+        {live && <span className="sv-live"><span className="dot" />Live</span>}
         {!one && <span className="sv-n">{String(i + 1).padStart(2, "0")} / {String(shots.length).padStart(2, "0")}</span>}
       </span>
     </div>

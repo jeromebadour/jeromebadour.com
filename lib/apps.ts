@@ -26,7 +26,7 @@ export type CaseStudy = {
   proofs: { kind: "live" | "release" | "demo" | "code"; label: string }[];
 };
 
-export type AppId = "w3arena" | "fernway" | "alderpike" | "distill";
+export type AppId = "w3arena" | "fernway" | "alderpike" | "distill" | "berth";
 type BoardPart = { g: GlyphName; tone: string; title: string; sub: string; href: string };
 type Outside = { label: string; href: string; kind: "release" | "demo" | "code" | "live" };
 
@@ -46,8 +46,11 @@ export type App = {
   board: { shot: string; parts: BoardPart[]; foot: { brand?: BrandName; g?: GlyphName; label: string; sub: string; href: string } };
   /** Proofs Ask may cite that live outside this site, by id. */
   outside: Record<string, Outside>;
-  /** Its own privacy policy (the site's Privacy Policy points to it). */
-  privacy: string;
+  /** Its own privacy policy (the site's Privacy Policy points to it). A desktop app that sends nothing has none. */
+  privacy?: string;
+  /** A desktop app: no live address, so it is not on the service board, its pictures sit in an app frame, and the
+   *  apps around it call it built, not live. Every other app is a live website. */
+  desktop?: boolean;
   /** The buttons on its own page (W3Arena's overview has its own). */
   links: { g: GlyphName; label: string; href: string; primary?: boolean }[];
   /** Its page under /work/<id>; W3Arena has its overview and parts instead. */
@@ -223,7 +226,62 @@ const distill: App = {
   },
 };
 
-export const APPS: App[] = [w3arena, fernway, alderpike, distill];
+const berth: App = {
+  id: "berth", name: "Berth", host: "Windows app", mark: "/berth-mark.svg", markClass: "e-bt", tone: "green", desktop: true,
+  page: page.berth, tab: "berth", tabNote: { kind: "Windows app" },
+  menu: { sub: "A desktop SSH client for Windows, keys kept out of the window" },
+  board: {
+    shot: "/p/berth/window.jpg",
+    parts: [
+      { g: "desktop", tone: "green", title: "Tabs", sub: "Files and terminal, one server each", href: page.berth },
+      { g: "route", tone: "blue", title: "Files", sub: "Drag, trash, hash-checked", href: page.berth },
+      { g: "console", tone: "sage", title: "Terminal", sub: "Every command its own block", href: page.berth },
+      { g: "shield", tone: "violet", title: "Trust", sub: "Pinned identity, post-quantum where offered", href: page.berth },
+      { g: "hook", tone: "amber", title: "Keys", sub: "Their own process, never in the window", href: page.berth },
+      { g: "tested", tone: "red", title: "Tests", sub: "900+ checks on the real app", href: out.berthTests },
+    ],
+    foot: { brand: "github", label: "Code on GitHub", sub: "MIT, built from source", href: out.berthCode },
+  },
+  outside: {
+    "berth-code": { label: "Berth code", href: out.berthCode, kind: "code" },
+    "berth-tests": { label: "Berth tests", href: out.berthTests, kind: "code" },
+  },
+  story: { at: "2026-12-26", when: "December 2026", t: "Berth goes public", d: "My desktop SSH client for Windows, built to replace MobaXterm for my own work, published on GitHub with its tests and how it is built." },
+  links: [{ g: "code", label: "Code", href: out.berthCode, primary: true }],
+  study: {
+    title: "Berth", g: "desktop", tone: "green",
+    line: "A desktop SSH client for Windows: each server's files and terminal side by side, with everything that touches a key or a password kept out of the window.",
+    aside: "Keys live in their own process. The window never holds one.",
+    need: "I work in SSH all day, across many servers, from a Windows PC. I wanted each tab to be one server with its own files and its own terminal, a starting folder per server, every file I move checked by its hash, and no key or password anywhere in the window. I built Berth to replace MobaXterm for my own daily work.",
+    built: "One tab per server, with the files and the terminal of the same session side by side; tabs on the same server stay together, and the tabs you had open come back when you start it again. A file pane where you browse, upload and download by dragging, rename, and delete to a trash on the server that keeps things for seven days, with each transfer checked against the server's own hash where the server can give one. A terminal where each command and its output are a block you can copy or save on its own. Sessions brought across from MobaXterm's own export file. A new server is trusted by its fingerprint, and after that a changed identity stops the connection before anything is sent; tick Use a key from now on and Berth puts a key of its own on the server in that same sign-in, proves it works, and never asks for the password again. Under it: a sandboxed window with no access to Node and no key in it; Electron's main process checking every message the window sends; one engine per tab, written in Go, speaking SSH and SFTP with the post-quantum mlkem768x25519-sha256 key exchange first where the server offers it; and a separate key process, the only place keys exist, that gives back signatures and never a key. The server list is sealed with a key made from your password by Argon2id and encrypted with XChaCha20-Poly1305. Berth never types into your session, and sends nothing over the network except the SSH connections you open: no telemetry, no update checks.",
+    result: "I've used it for my own daily work since November. The code is public on GitHub under the MIT licence, and it builds from source with the steps in its README.",
+    stats: [
+      { v: "900+", l: "window checks on the real app, on Linux and Windows", g: "tested", tone: "green" },
+      { v: "Every protection", l: "broken on purpose to prove its check fails", g: "shield", tone: "violet" },
+      { v: "Byte for byte", l: "the same Windows package, built on Linux or Windows", g: "release", tone: "blue" },
+    ],
+    screens: [
+      { src: "/p/berth/window.jpg", thumb: "/p/berth/window-t.jpg", cap: "Files and terminal, one server", g: "desktop", fit: "contain" },
+      { src: "/p/berth/trust.jpg", thumb: "/p/berth/trust-t.jpg", cap: "Trust a new server", g: "shield", fit: "contain" },
+      { src: "/p/berth/sign-in.jpg", thumb: "/p/berth/sign-in-t.jpg", cap: "Sign in once, a key from then on", g: "hook", fit: "contain" },
+      { src: "/p/berth/blocks.jpg", thumb: "/p/berth/blocks-t.jpg", cap: "One command's own menu", g: "console", fit: "contain" },
+      { src: "/p/berth/built.jpg", thumb: "/p/berth/built-t.jpg", cap: "How it is built", g: "how", fit: "contain" },
+    ],
+    gives: [
+      { g: "shield", t: "Desktop apps with a security design you can read, not just a promise" },
+      { g: "hook", t: "Secrets kept in their own process, never in the screen a user sees" },
+      { g: "tested", t: "Tests that drive the real app, and checks proven to fail when the code breaks" },
+      { g: "work", t: "A tool built around how the person actually works, not a list of options" },
+    ],
+    tech: [B("TypeScript", "ts"), B("Electron", "electron"), B("Preact", "preact"), B("Go", "go"), G("SSH", "server"), G("SFTP", "route"), G("Argon2id", "shield"), G("XChaCha20-Poly1305", "shield")],
+    proofs: [{ kind: "code", label: "Berth code" }, { kind: "code", label: "Berth tests" }],
+  },
+};
+
+export const APPS: App[] = [w3arena, fernway, alderpike, distill, berth];
+
+/** The apps that run as live websites: the service board lists these. */
+export const LIVE_APPS = APPS.filter((a) => !a.desktop);
 
 /** Apps with a page of their own at /work/<id> (every app but W3Arena). */
 export const STUDY_APPS = APPS.filter((a): a is App & { study: CaseStudy } => !!a.study);

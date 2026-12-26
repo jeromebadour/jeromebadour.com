@@ -13,7 +13,7 @@ type Part = CaseStudy & {
   prev: string; next: string;
   /** A part of Fernway (components/FwParts), not of W3Arena. */
   fw?: boolean;
-  app?: { host: string; mark: string; links: { g: GlyphName; label: string; href: string; primary?: boolean }[] };
+  app?: { host: string; mark: string; links: { g: GlyphName; label: string; href: string; primary?: boolean }[]; desktop?: boolean };
 };
 
 const website: Part = {
@@ -289,7 +289,7 @@ const w3aParts = { website, forum, desktop, shop, console: console_, servers, ai
 // Every app with a page of its own, after W3Arena's parts; "Also live" links go to the apps before and after it.
 const appParts: Record<string, Part> = Object.fromEntries(STUDY_APPS.map((a) => {
   const i = APPS.indexOf(a);
-  return [a.id, { ...a.study, prev: APPS[i - 1]?.name ?? "", next: APPS[i + 1]?.name ?? "", app: { host: a.host, mark: a.mark, links: a.links } }];
+  return [a.id, { ...a.study, prev: APPS[i - 1]?.name ?? "", next: APPS[i + 1]?.name ?? "", app: { host: a.host, mark: a.mark, links: a.links, desktop: !!a.desktop } }];
 }));
 const fwParts: Record<string, Part> = Object.fromEntries(Object.entries(FW_PARTS).map(([k, v]) => [k, { ...v, fw: true }]));
 const parts: Record<string, Part> = { ...w3aParts, ...fwParts, ...appParts };
@@ -305,6 +305,8 @@ function partHrefByTitle(title: string): string {
   if (!id) throw new Error(`No part titled "${title}"`);
   return partHref[id];
 }
+// "Also live" for an app that runs as a website, "Also built" for a desktop app.
+const alsoLabel = (name: string) => (APPS.find((a) => a.name === name)?.desktop ? "Also built" : "Also live");
 const sameTool: Record<string, string[]> = { "Ed25519 signing": ["Ed25519"], Tebex: ["Tebex (before)"], Bash: ["Shell"] };
 // Tools a page describes in its text but does not list in its Built with row.
 const toolOnPage: Record<string, PartId[]> = { "2FA": ["console"], "Ed25519 signing": ["desktop"], WebRTC: ["desktop"], coturn: ["desktop"], "Server-Sent Events": ["desktop"] };
@@ -362,7 +364,7 @@ export function W3Part({ id = "website" }: { id?: PartId }) {
             </div>
           </li>
         </ol>
-        <ScreenViewer key={id} shots={p.screens} label={`${p.title} screens`} host={p.app ? p.app.host : p.fw ? plat.host : id === "desktop" || id === "servers" || id === "ai" || id === "standby" ? "W3Arena" : id === "shop" ? "W3Arena Shop" : id === "console" ? "W3Arena Console" : "w3arena.pro"} frame={id === "website" || id === "forum" || p.app || p.fw ? "browser" : "app"} icon={id === "console" ? "console" : id === "servers" ? "server" : id === "ai" ? "translate" : id === "standby" ? "shield" : "desktop"} />
+        <ScreenViewer key={id} shots={p.screens} label={`${p.title} screens`} host={p.app ? (p.app.desktop ? p.title : p.app.host) : p.fw ? plat.host : id === "desktop" || id === "servers" || id === "ai" || id === "standby" ? "W3Arena" : id === "shop" ? "W3Arena Shop" : id === "console" ? "W3Arena Console" : "w3arena.pro"} frame={p.app?.desktop ? "app" : id === "website" || id === "forum" || p.app || p.fw ? "browser" : "app"} live={!p.app?.desktop} icon={id === "console" ? "console" : id === "servers" ? "server" : id === "ai" ? "translate" : id === "standby" ? "shield" : "desktop"} />
       </section>
 
       <section className="p-gives">
@@ -387,8 +389,8 @@ export function W3Part({ id = "website" }: { id?: PartId }) {
       </section>
 
       <nav className="p-next">
-        <a href={partHrefByTitle(p.prev)}><Glyph name="arrow" size={14} /><span><small>{p.app ? "Also live" : back(p.prev) ? "Back to" : "Previous part"}</small><b>{p.prev}</b></span></a>
-        {p.next && <a href={partHrefByTitle(p.next)} className="r"><span><small>{p.app ? "Also live" : back(p.next) ? "Back to" : "Next part"}</small><b>{p.next}</b></span><Glyph name="arrow" size={14} /></a>}
+        <a href={partHrefByTitle(p.prev)}><Glyph name="arrow" size={14} /><span><small>{p.app ? alsoLabel(p.prev) : back(p.prev) ? "Back to" : "Previous part"}</small><b>{p.prev}</b></span></a>
+        {p.next && <a href={partHrefByTitle(p.next)} className="r"><span><small>{p.app ? alsoLabel(p.next) : back(p.next) ? "Back to" : "Next part"}</small><b>{p.next}</b></span><Glyph name="arrow" size={14} /></a>}
       </nav>
 
       <EFooter />

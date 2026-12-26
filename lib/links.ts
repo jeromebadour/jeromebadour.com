@@ -7,6 +7,7 @@ export const page = {
   distill: "/work/distill",
   fernway: "/work/fernway",
   alderpike: "/work/alderpike",
+  berth: "/work/berth",
   services: "/services",
   how: "/how-i-work",
   about: "/about",
@@ -52,6 +53,8 @@ export const out = {
   distillDemo: "https://distill.jeromebadour.com/demo/admin",
   distillCode: "https://github.com/jeromebadour/ai-summarizer",
   distillTests: "https://github.com/jeromebadour/ai-summarizer/actions",
+  berthCode: "https://github.com/jeromebadour/berth-ssh-client",
+  berthTests: "https://github.com/jeromebadour/berth-ssh-client/tree/main/tests",
   fernway: "https://fernway.jeromebadour.com",
   fernwayBreak: "https://fernway.jeromebadour.com/break-it",
   fernwayDemo: "https://fernway.jeromebadour.com/demo/console",
@@ -101,6 +104,8 @@ const proofs: Record<string, string> = {
   "Plugin docs": `${out.fernway}/docs/wordpress`,
   Packagist: out.fernwayLaravel,
   "alderpike.jeromebadour.com": out.alderpike,
+  "Berth code": out.berthCode,
+  "Berth tests": out.berthTests,
 };
 export function proofHref(label: string): string {
   const h = proofs[label];

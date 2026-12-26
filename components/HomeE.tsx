@@ -127,7 +127,7 @@ export async function HomeE({ tab = "all" }: { tab?: string }) {
             <div key={a.id} className={`e-panel${tab === a.tab ? " on" : ""}`} data-panel={a.tab}>
               <div className="e-board-body">
                 <div className="e-win">
-                  <div className="e-win-bar"><span className="dot" />{a.host}<Glyph name="live" size={13} /></div>
+                  <div className="e-win-bar"><span className="dot" />{a.host}<Glyph name={a.desktop ? "desktop" : "live"} size={13} /></div>
                   <img src={a.board.shot} alt="" loading="lazy" />
                 </div>
                 <div className="e-parts">

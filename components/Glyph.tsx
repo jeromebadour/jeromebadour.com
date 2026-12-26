@@ -1,6 +1,6 @@
 import { siDiscord, siGithub, siUpwork, siNodedotjs, siJavascript, siElectron, siCplusplus, siMysql, siRedis, siDocker, siNginx, siCloudflare, siClaude, siPaypal, siLinux, siSocketdotio, siHtml5, siCss, siGnubash, siC, siNsis, siGo, siPython, siWebrtc, siWireguard, siPm2, siGit, siTypescript, siReact, siNextdotjs, siPostgresql,
   siWordpress, siLaravel, siPhp, siStripe, siN8n, siMake, siGooglesheets, siElementor, siDrizzle, siZod, siVitest,
-  siOpenapiinitiative, siComposer, siPackagist, siMariadb, siGithubactions,
+  siOpenapiinitiative, siComposer, siPackagist, siMariadb, siGithubactions, siPreact,
 } from "simple-icons";
 // One glyph set for the whole site (BUILD-RULES 2.1): every clickable thing starts with one.
 type Name =
@@ -86,7 +86,7 @@ const brands = {
   ts: siTypescript, react: siReact, next: siNextdotjs, postgres: siPostgresql,
   wordpress: siWordpress, laravel: siLaravel, php: siPhp, stripe: siStripe, n8n: siN8n, make: siMake,
   sheets: siGooglesheets, elementor: siElementor, drizzle: siDrizzle, zod: siZod, vitest: siVitest,
-  openapi: siOpenapiinitiative, composer: siComposer, packagist: siPackagist, mariadb: siMariadb, actions: siGithubactions,
+  openapi: siOpenapiinitiative, composer: siComposer, packagist: siPackagist, mariadb: siMariadb, actions: siGithubactions, preact: siPreact,
 } as const;
 // The brand's own colour when it reads on the dark cards (4.5:1 or more on the chip, measured); otherwise the ink colour.
 function lum(hex: string) {

@@ -33,7 +33,7 @@ input { font: inherit; }
 [data-v="e"] .t-amber { --tone: var(--t-amber); } [data-v="e"] .t-violet { --tone: var(--t-violet); } [data-v="e"] .t-green { --tone: var(--t-green); }
 [data-v="e"] .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 22%, transparent); flex: none; }
 .e-tile { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 8px; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent); }
-.e-w3a { width: 24px; height: 24px; } .e-dm { width: 22px; height: 22px; } .e-fw, .e-ap { width: 22px; height: 22px; }
+.e-w3a { width: 24px; height: 24px; } .e-dm { width: 22px; height: 22px; } .e-fw, .e-ap, .e-bt { width: 22px; height: 22px; }
 .e-k { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
 .e-hdr { display: flex; align-items: center; gap: 26px; padding: 14px 56px; border-bottom: 1px solid var(--rule); background: var(--bg); position: relative; z-index: 5; }
