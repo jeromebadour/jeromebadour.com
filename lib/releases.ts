@@ -19,6 +19,9 @@ export const RELEASES: Board = {
   fernway: { latest: "live", note: "Live since 9 Nov", dates: ["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"] },
   alderpike: { latest: "live", note: "Live since 14 Nov", dates: ["2026-11-14"] },
   distill: { latest: "live", note: "Live since 7 Nov", dates: ["2026-11-07", "2026-11-08"] },
+  // Berth (a Windows app, nothing live): the day its code went public; the rest are its public commit days, read from
+  // GitHub by lib/server/board.ts.
+  berth: { latest: "windows", note: "Public since 26 Dec", dates: ["2026-12-26"] },
   // This site: its first deploy days; the rest come from the deploy records (scripts/deploy.sh).
   site: { latest: "live", note: "Live since 9 Nov", dates: ["2026-11-09", "2026-11-10"] },
 };

@@ -48,8 +48,11 @@ export type App = {
   outside: Record<string, Outside>;
   /** Its own privacy policy (the site's Privacy Policy points to it). A desktop app that sends nothing has none. */
   privacy?: string;
-  /** A desktop app: no live address, so it is not on the service board, its pictures sit in an app frame, and the
-   *  apps around it call it built, not live. Every other app is a live website. */
+  /** Shown beside its name on the service board where a website shows its host: a desktop app's public code. */
+  address?: string;
+  /** A desktop app: no live address, so on the service board it carries a Windows app tag and its public commit days
+   *  (never the Live dot), its pictures sit in an app frame, and the apps around it call it built, not live. Every other
+   *  app is a live website. */
   desktop?: boolean;
   /** The buttons on its own page (W3Arena's overview has its own). */
   links: { g: GlyphName; label: string; href: string; primary?: boolean }[];
@@ -227,7 +230,7 @@ const distill: App = {
 };
 
 const berth: App = {
-  id: "berth", name: "Berth", host: "Windows app", mark: "/berth-mark.svg", markClass: "e-bt", tone: "green", desktop: true,
+  id: "berth", name: "Berth", host: "Windows app", mark: "/berth-mark.svg", markClass: "e-bt", tone: "green", desktop: true, address: "github.com/jeromebadour/berth-ssh-client",
   page: page.berth, tab: "berth", tabNote: { kind: "Windows app" },
   menu: { sub: "A desktop SSH client for Windows, keys kept out of the window" },
   board: {
@@ -280,7 +283,7 @@ const berth: App = {
 
 export const APPS: App[] = [w3arena, fernway, alderpike, distill, berth];
 
-/** The apps that run as live websites: the service board lists these. */
+/** The apps that run as live websites: the service board counts these as live. */
 export const LIVE_APPS = APPS.filter((a) => !a.desktop);
 
 /** Apps with a page of their own at /work/<id> (every app but W3Arena). */

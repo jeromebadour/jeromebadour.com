@@ -56,12 +56,15 @@ with sync_playwright() as p:
         # Every app is in the Terms; the Privacy Policy links the apps that run on their own sites (a desktop app
         # that sends nothing has no policy of its own, and is not named there).
         check(f"{path}: named in the Terms of Use, and in the Privacy Policy if it runs on its own site", name in terms and (name in privacy) == web)
-        # A desktop app has nothing live: it is not on the home service board, and its pictures say no Live.
+        # A desktop app has nothing live: its pictures say no Live, and its service-board row carries its kind as a
+        # tag instead of the Live dot.
         if not web:
             pg.goto(BASE + path)
             check(f"{path}: its pictures carry no Live badge", pg.locator(".sv-live").count() == 0)
             pg.goto(BASE + "/")
-            check(f"{path}: not on the service board (nothing live to run)", name not in pg.inner_text(".n-board"))
+            row = pg.locator(".n-svc", has_text=name)
+            check(f"{path}: on the service board with its kind as a tag, no Live dot",
+                  row.count() == 1 and row.locator(".n-tag").count() == 1 and row.locator(".n-ok").count() == 0, dom)
         # A platform (W3Arena, Fernway) is a proof through its parts; every other app is a proof itself.
         if path not in ("/work/w3arena", "/work/fernway"):
             check(f"{path}: a proof for proposal pages", name in proof_chips, str(proof_chips))

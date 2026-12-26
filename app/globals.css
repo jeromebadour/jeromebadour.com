@@ -1057,6 +1057,13 @@ html:not([data-via="upwork"]) .on-up { display: none !important; }
 [data-v="e"] .n-svc-k { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 [data-v="e"] .n-ticks { display: block; width: 250px; height: 30px; margin-top: 8px; }
 [data-v="e"] .n-ticks-bg { fill: #1b2022; } [data-v="e"] .n-tick { fill: var(--accent); }
+/* A desktop app on the board: a blue Windows app tag and blue ticks (its public commits), never the green Live dot. */
+[data-v="e"] .n-tag { color: var(--t-blue); display: inline-flex; align-items: center; gap: 5px; }
+[data-v="e"] .n-desk .n-tick { fill: var(--t-blue); }
+/* The header never breaks inside a part: a narrow board puts the count on its own line, and the last part shows only
+   where the board has room for it. */
+[data-v="e"] .n-board-h { flex-wrap: wrap; gap: 4px 12px; } [data-v="e"] .n-board-h > span { white-space: nowrap; }
+@media (max-width: 1400px) { [data-v="e"] .n-by { display: none; } }
 [data-v="e"] .n-month { font-family: var(--mono); font-size: 8px; fill: var(--muted); letter-spacing: 1px; }
 [data-v="e"] .n-board-f { display: flex; gap: 10px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); }
 [data-v="e"] .n-board-f svg:first-child { color: var(--t-amber); }
@@ -1080,7 +1087,7 @@ html:not([data-via="upwork"]) .on-up { display: none !important; }
   [data-v="e"] .n-ticks { width: 200px; }
 }
 @media (max-width: 1100px) {
-  [data-v="e"] .n-stage { grid-template-columns: 1fr; }
+  [data-v="e"] .n-stage { grid-template-columns: minmax(0, 1fr); }
   [data-v="e"] .n-stage::before { width: 100%; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 }
 @media (max-width: 720px) {
@@ -1092,7 +1099,7 @@ html:not([data-via="upwork"]) .on-up { display: none !important; }
   [data-v="e"] .n-name { font-size: 26px; }
   [data-v="e"] .n-stage h1 { font-size: 34px; }
   [data-v="e"] .n-stats { grid-template-columns: 1fr 1fr; gap: 12px 0; }
-  [data-v="e"] .n-svc { grid-template-columns: 36px 1fr; }
+  [data-v="e"] .n-svc { grid-template-columns: 36px minmax(0, 1fr); }
   [data-v="e"] .n-svc-r { grid-column: 1 / -1; }
   [data-v="e"] .n-ticks { width: 100%; }
   [data-v="e"] .n-awake, [data-v="e"] .n-apps { margin-left: 16px; margin-right: 16px; }

@@ -3,7 +3,7 @@ import { ESocials } from "./Shell";
 import { SelfRow } from "./SelfRow";
 import { LocalTime } from "./LocalTime";
 import { AwakeBand } from "./AwakeBand";
-import { LIVE_APPS } from "@/lib/apps";
+import { APPS, LIVE_APPS } from "@/lib/apps";
 import { BOARD_SINCE, type Board } from "@/lib/releases";
 import { out } from "@/lib/links";
 
@@ -86,14 +86,16 @@ export function ServiceBoard({ releases: RELEASES }: { releases: Board }) {
   const w = RELEASES.w3arena;
   return (
     <div className="n-board">
-      <div className="n-board-h"><span>Service board</span><span className="n-ok">{LIVE_APPS.length} live + this site · run by one person</span></div>
-      {LIVE_APPS.map((a) => {
+      <div className="n-board-h"><span>Service board</span><span className="n-ok">{LIVE_APPS.length} live · {APPS.length - LIVE_APPS.length} desktop + this site<span className="n-by"> · run by one person</span></span></div>
+      {APPS.map((a) => {
         const r = RELEASES[a.id];
         return (
           <a key={a.id} className="n-svc" href={a.page}>
             <img src={a.mark} alt="" className="n-svc-mark" />
-            <span className="n-svc-t"><span><b>{a.name}</b><em>{a.host}</em></span><small>{a.menu.sub}</small></span>
-            {r && <span className="n-svc-r"><span className="n-svc-k"><span className="n-ok"><span className="dot" />{r.latest}</span><span>{r.note}</span></span><Ticks dates={r.dates} /></span>}
+            <span className="n-svc-t"><span><b>{a.name}</b><em>{a.address ?? a.host}</em></span><small>{a.menu.sub}</small></span>
+            {r && <span className={`n-svc-r${a.desktop ? " n-desk" : ""}`}><span className="n-svc-k">{a.desktop
+              ? <span className="n-tag"><Glyph name="desktop" size={11} />{a.host}</span>
+              : <span className="n-ok"><span className="dot" />{r.latest}</span>}<span>{r.note}</span></span><Ticks dates={r.dates} /></span>}
           </a>
         );
       })}

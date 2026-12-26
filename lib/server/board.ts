@@ -20,6 +20,10 @@ const DEPLOY_FEEDS: Record<string, string> = BASE
       alderpike: "https://fernway.jeromebadour.com/api/public/deploys?site=alderpike",
       distill: "https://distill.jeromebadour.com/api/public/deploys",
     };
+// A desktop app's public commit days, from GitHub's public API (no key: 60 reads an hour per address, read once an hour).
+const COMMIT_FEEDS: Record<string, string> = BASE
+  ? { berth: `${BASE}/berth` }
+  : { berth: "https://api.github.com/repos/jeromebadour/berth-ssh-client/commits?per_page=100" };
 // How often the feed is read: an hour; CI shortens it to test a feed going down and coming back.
 const EVERY = Number(process.env.W3A_FEED_EVERY_MS) || 3_600_000;
 type Release = { version: string; date: string; changes: number; url: string };
@@ -45,6 +49,18 @@ export function parseDeploys(body: unknown): { since: string; days: string[] } |
   const day = (d: unknown) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
   if (!day(b?.live_since) || !Array.isArray(b.deploys) || !b.deploys.length || !b.deploys.every(day)) return null;
   return { since: b.live_since as string, days: [...(b.deploys as string[])].sort() };
+}
+
+/** A repository's commit days, oldest first, from GitHub's list of commits; null when the body isn't that list. */
+export function parseCommits(body: unknown): string[] | null {
+  if (!Array.isArray(body) || !body.length) return null;
+  const days: string[] = [];
+  for (const c of body as { commit?: { committer?: { date?: unknown } } }[]) {
+    const d = c?.commit?.committer?.date;
+    if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(d)) return null;
+    days.push(new Date(d).toISOString().slice(0, 10));
+  }
+  return [...new Set(days)].sort();
 }
 
 const g = globalThis as unknown as { boardFeeds?: Record<string, { at: number; p: Promise<unknown> }> };
@@ -88,10 +104,19 @@ const short = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleString("en-GB", 
 export async function board(): Promise<Board> {
   const b: Board = structuredClone(RELEASES);
   const ids = Object.keys(DEPLOY_FEEDS);
-  const [w, days, ...apps] = await Promise.all([
+  const code = Object.keys(COMMIT_FEEDS);
+  const [w, days, ...rest] = await Promise.all([
     w3a().catch(() => null), siteDays().catch(() => [] as string[]),
     ...ids.map((id) => feed(id, DEPLOY_FEEDS[id], parseDeploys).catch(() => null)),
+    ...code.map((id) => feed(id, COMMIT_FEEDS[id], parseCommits).catch(() => null)),
   ]);
+  const apps = rest.slice(0, ids.length);
+  // A desktop app's commits add days; its note stays the day it went public (the typed first day).
+  code.forEach((id, i) => {
+    const f = rest[ids.length + i] as string[] | null;
+    if (!f || !b[id]) return;
+    b[id] = { ...b[id], dates: [...new Set([...b[id].dates, ...f])].sort() };
+  });
   // An app's feed adds to its typed days, never replaces them: a feed whose records start late (Distill's said live
   // since 14 Nov on its first day) can't make the board say an app is newer than it is.
   ids.forEach((id, i) => {

@@ -73,6 +73,26 @@ with sync_playwright() as p:
     home(pg)
     di2, _ = svc("/work/distill")
     check("an app feed in another shape keeps its last good copy", "LIVE SINCE 7 NOV" in di2.upper())
+
+    # Berth, a desktop app: its public commit days from GitHub's list of commits; its note stays the day it went public,
+    # and it carries the Windows app tag, never the Live dot.
+    feedset(name="berth", body=[{"commit": {"committer": {"date": "2026-12-27T09:00:00Z"}}}, {"commit": {"committer": {"date": "2026-12-26T08:00:00Z"}}}])
+    home(pg)
+    bt, bt_ticks = svc("/work/berth")
+    check("Berth's row reads its commits: a day added, still public since 26 Dec", bt_ticks == 2 and "PUBLIC SINCE 26 DEC" in bt.upper() and "WINDOWS APP" in bt.upper(), f"{bt_ticks} {bt!r}")
+    check("Berth's row has no Live dot", pg.locator(".n-board a.n-svc[href$='/work/berth'] .n-ok").count() == 0)
+    feedset(name="berth", status=200, body={"message": "API rate limit exceeded"})
+    home(pg)
+    bt2, bt2_ticks = svc("/work/berth")
+    check("a commit feed in another shape keeps its last good copy", bt2_ticks == 2, f"{bt2_ticks} {bt2!r}")
+
+    # On a phone the board fits the screen: every row's long address ends in an ellipsis instead of pushing the board
+    # past the edge (it ran 25 px past a 390 screen, clipped, before 2026-12-26).
+    ph = b.new_page(viewport={"width": 390, "height": 844})
+    ph.goto(BASE + "/", wait_until="networkidle")
+    edge = ph.evaluate("() => [Math.round(document.querySelector('.n-board').getBoundingClientRect().right), innerWidth]")
+    check("the board fits a 390 phone", edge[0] <= edge[1], str(edge))
+    ph.close()
     b.close()
 
 sql("delete from feeds; delete from deploys")
